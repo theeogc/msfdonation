@@ -1,0 +1,752 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Dona — MSF España</title>
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body, #root {
+      width: 100%; height: 100%;
+      overflow: hidden;
+      font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .app {
+      width: 100%; height: 100%;
+      position: relative;
+      background: #fff;
+    }
+
+    /* ── Screens ── */
+    .screen {
+      position: absolute;
+      inset: 0;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      transition: opacity 0.22s ease;
+    }
+
+    /* ── Screen 1 ── */
+    .s1 {
+      background: #fff;
+      display: flex;
+      flex-direction: column;
+      padding: env(safe-area-inset-top, 16px) 0 env(safe-area-inset-bottom, 0);
+    }
+
+    .s1-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 20px 10px;
+      border-bottom: 0.5px solid #f0f0f0;
+    }
+
+    .s1-hero {
+      padding: 40px 24px 0;
+      flex: 1;
+    }
+
+    .s1-tagline {
+      font-size: 32px;
+      font-weight: 800;
+      color: #111;
+      line-height: 1.15;
+      letter-spacing: -0.5px;
+      margin-bottom: 14px;
+    }
+
+    .s1-sub {
+      font-size: 16px;
+      color: #555;
+      line-height: 1.6;
+      margin-bottom: 36px;
+    }
+
+    .s1-img {
+      width: 100%;
+      height: 200px;
+      background: #f5f5f5;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .s1-footer {
+      padding: 24px 20px calc(env(safe-area-inset-bottom, 0px) + 24px);
+    }
+
+    /* ── Screen 2 ── */
+    .s2 {
+      background: #fff;
+      display: flex;
+      flex-direction: column;
+      padding: env(safe-area-inset-top, 16px) 0 env(safe-area-inset-bottom, 0);
+      min-height: 100%;
+    }
+
+    .page-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 20px;
+      border-bottom: 0.5px solid #f0f0f0;
+    }
+
+    .back-btn {
+      color: #E8002D;
+      font-size: 24px;
+      line-height: 1;
+      user-select: none;
+    }
+
+    .page-body {
+      padding: 28px 20px;
+      flex: 1;
+    }
+
+    .page-title {
+      font-size: 22px;
+      font-weight: 700;
+      color: #111;
+      margin-bottom: 6px;
+    }
+
+    .page-sub {
+      font-size: 14px;
+      color: #888;
+      margin-bottom: 28px;
+    }
+
+    .amounts {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .amt-pill {
+      padding: 14px 8px;
+      border-radius: 14px;
+      font-size: 18px;
+      font-weight: 700;
+      border: 1.5px solid #E8002D;
+      text-align: center;
+      cursor: default;
+      user-select: none;
+      transition: background 0.15s;
+    }
+
+    .amt-on  { background: #E8002D; color: #fff; }
+    .amt-off { background: #fff; color: #E8002D; }
+
+    .custom-field {
+      border: 1.5px solid #e0e0e0;
+      border-radius: 14px;
+      padding: 14px 16px;
+      font-size: 16px;
+      color: #aaa;
+      margin-bottom: 28px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .page-footer {
+      padding: 16px 20px calc(env(safe-area-inset-bottom, 0px) + 20px);
+      border-top: 0.5px solid #f0f0f0;
+    }
+
+    /* ── Screen 3 ── */
+    .s3 {
+      background: #fff;
+      display: flex;
+      flex-direction: column;
+      padding: env(safe-area-inset-top, 16px) 0 env(safe-area-inset-bottom, 0);
+      min-height: 100%;
+    }
+
+    .pay-card {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 16px 20px;
+      border: 1.5px solid #ececec;
+      border-radius: 16px;
+      margin: 0 20px 12px;
+      cursor: default;
+    }
+
+    .pay-card-sel {
+      border-color: #E8002D;
+      background: #fff8f8;
+    }
+
+    .pay-logo-box {
+      width: 52px;
+      height: 36px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      overflow: hidden;
+    }
+
+    .pay-name  { font-size: 16px; font-weight: 600; color: #111; }
+    .pay-desc  { font-size: 13px; color: #888; margin-top: 2px; }
+
+    .radio-dot {
+      width: 22px; height: 22px;
+      border-radius: 50%;
+      border: 1.5px solid #ddd;
+      margin-left: auto;
+      flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+    }
+
+    .radio-dot-sel {
+      border-color: #E8002D;
+      background: #E8002D;
+    }
+
+    /* ── Screen 4 — Bizum ── */
+    .s4 {
+      display: flex;
+      flex-direction: column;
+      min-height: 100%;
+      background: #f4f6f9;
+    }
+
+    .biz-topbar {
+      background: #fff;
+      padding: calc(env(safe-area-inset-top, 16px) + 14px) 20px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 0.5px solid #e8e8e8;
+    }
+
+    .biz-cancel {
+      font-size: 15px;
+      color: #888;
+    }
+
+    .biz-body {
+      padding: 24px 20px;
+      flex: 1;
+    }
+
+    .biz-intro {
+      font-size: 13px;
+      color: #888;
+      margin-bottom: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .biz-title {
+      font-size: 20px;
+      font-weight: 700;
+      color: #1a1a2e;
+      margin-bottom: 24px;
+    }
+
+    .biz-card {
+      background: #fff;
+      border-radius: 20px;
+      padding: 24px 20px;
+      box-shadow: 0 2px 20px rgba(0,0,0,0.07);
+    }
+
+    .biz-row {
+      margin-bottom: 20px;
+    }
+
+    .biz-row:last-child { margin-bottom: 0; }
+
+    .biz-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: #999;
+      margin-bottom: 4px;
+    }
+
+    .biz-value {
+      font-size: 17px;
+      font-weight: 600;
+      color: #1a1a2e;
+    }
+
+    .biz-amount-val {
+      font-size: 42px;
+      font-weight: 800;
+      color: #1a1a2e;
+      letter-spacing: -1.5px;
+    }
+
+    .biz-divider {
+      height: 0.5px;
+      background: #efefef;
+      margin: 20px 0;
+    }
+
+    .biz-security {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      color: #aaa;
+    }
+
+    .biz-footer {
+      padding: 16px 20px calc(env(safe-area-inset-bottom, 0px) + 20px);
+    }
+
+    /* ── Screen 5 — Confirmation ── */
+    .s5 {
+      background: #fff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 40px 28px calc(env(safe-area-inset-bottom, 0px) + 40px);
+      min-height: 100%;
+    }
+
+    .check-wrap {
+      margin-bottom: 32px;
+    }
+
+    .check-circle {
+      width: 88px; height: 88px;
+      border-radius: 50%;
+      background: #E8002D;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      animation: popIn 0.48s cubic-bezier(0.175, 0.885, 0.32, 1.275) both;
+    }
+
+    @keyframes popIn {
+      0%   { transform: scale(0); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    .ty-title {
+      font-size: 26px;
+      font-weight: 800;
+      color: #111;
+      line-height: 1.2;
+      margin-bottom: 14px;
+      letter-spacing: -0.3px;
+    }
+
+    .ty-sub {
+      font-size: 15px;
+      color: #666;
+      line-height: 1.65;
+      max-width: 280px;
+      margin: 0 auto 48px;
+    }
+
+    .ty-amount-badge {
+      background: #fff5f5;
+      border: 1.5px solid #ffd0d0;
+      border-radius: 12px;
+      padding: 12px 24px;
+      margin-bottom: 48px;
+      font-size: 15px;
+      color: #E8002D;
+      font-weight: 600;
+    }
+
+    .s5-msf {
+      margin-bottom: 6px;
+    }
+
+    .s5-footer {
+      font-size: 12px;
+      color: #bbb;
+      margin-top: 48px;
+    }
+
+    /* ── Shared UI ── */
+    .btn-red {
+      display: block;
+      width: 100%;
+      padding: 16px;
+      background: #E8002D;
+      color: #fff;
+      border: none;
+      border-radius: 14px;
+      font-size: 17px;
+      font-weight: 700;
+      cursor: default;
+      font-family: inherit;
+      text-align: center;
+      letter-spacing: 0.1px;
+    }
+
+    .btn-green {
+      display: block;
+      width: 100%;
+      padding: 16px;
+      background: #00b347;
+      color: #fff;
+      border: none;
+      border-radius: 14px;
+      font-size: 17px;
+      font-weight: 700;
+      cursor: default;
+      font-family: inherit;
+      text-align: center;
+    }
+
+    .tap-hint {
+      text-align: center;
+      font-size: 12px;
+      color: rgba(0,0,0,0.2);
+      margin-top: 14px;
+      user-select: none;
+      pointer-events: none;
+    }
+
+    .replay-btn {
+      margin-top: 32px;
+      padding: 10px 28px;
+      border: 1.5px solid #ddd;
+      border-radius: 20px;
+      background: #fff;
+      color: #888;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      font-family: inherit;
+    }
+  </style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+
+/* ── Brand logos as inline SVG ── */
+
+function LogoMSF({ height = 32 }) {
+  const width = Math.round(height * (255 / 118));
+  return <img src="msf-logo.svg" height={height} width={width} alt="Médecins Sans Frontières" style={{display:'block'}} />;
+}
+
+function LogoBizum({ height = 28 }) {
+  return (
+    <svg height={height} viewBox="0 0 110 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+      {/* "bizum" wordmark in navy */}
+      <text
+        x="0" y="25"
+        fontFamily="-apple-system,'Helvetica Neue',Arial,sans-serif"
+        fontSize="26"
+        fontWeight="800"
+        fill="#1B3272"
+        letterSpacing="-0.5"
+      >bizum</text>
+      {/* green dot trademark */}
+      <circle cx="104" cy="8" r="5" fill="#00D061"/>
+    </svg>
+  );
+}
+
+function LogoPayPal({ height = 24 }) {
+  return (
+    <svg height={height} viewBox="0 0 80 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <text x="0" y="19" fontFamily="-apple-system,Arial,sans-serif" fontSize="18" fontWeight="800" fill="#003087">Pay</text>
+      <text x="30" y="19" fontFamily="-apple-system,Arial,sans-serif" fontSize="18" fontWeight="800" fill="#009cde">Pal</text>
+    </svg>
+  );
+}
+
+function LogoVisa({ width = 44 }) {
+  return (
+    <svg width={width} viewBox="0 0 60 20" fill="none">
+      <text x="0" y="17" fontFamily="Arial,sans-serif" fontSize="18" fontWeight="900" fill="#1A1F71" letterSpacing="-0.5">VISA</text>
+    </svg>
+  );
+}
+
+function IconCheck() {
+  return (
+    <svg width="42" height="42" viewBox="0 0 42 42" fill="none">
+      <path d="M9 22L18 31L33 12" stroke="white" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round"/>
+    </svg>
+  );
+}
+
+function IconShield() {
+  return (
+    <svg width="14" height="16" viewBox="0 0 14 16" fill="none">
+      <path d="M7 1L1.5 3.8V8c0 3.4 2.3 6.5 5.5 7.5C10.2 14.5 12.5 11.4 12.5 8V3.8L7 1z"
+        stroke="#aaa" strokeWidth="1.2" fill="none"/>
+    </svg>
+  );
+}
+
+function IconCard() {
+  return (
+    <svg width="30" height="22" viewBox="0 0 30 22" fill="none">
+      <rect x="1" y="1" width="28" height="20" rx="3" stroke="#ccc" strokeWidth="1.5"/>
+      <rect x="1" y="7" width="28" height="5" fill="#e0e0e0"/>
+      <rect x="3" y="15" width="9" height="3" rx="1" fill="#e0e0e0"/>
+      <rect x="14" y="15" width="6" height="3" rx="1" fill="#e0e0e0"/>
+    </svg>
+  );
+}
+
+/* ── Screens ── */
+
+function Screen1() {
+  return (
+    <div className="s1" style={{minHeight: '100%'}}>
+      {/* Nav */}
+      <div className="s1-nav">
+        <LogoMSF height={30} />
+        <div style={{fontSize:13, color:'#E8002D', fontWeight:600}}>msf.es</div>
+      </div>
+
+      {/* Hero image area */}
+      <div className="s1-img">
+        <img src="MSF152196_Ana Lemos MSF.jpg" alt="MSF fieldwork" style={{width:'100%', height:'100%', objectFit:'cover', objectPosition:'center'}} />
+      </div>
+
+      {/* Copy */}
+      <div className="s1-hero">
+        <div className="s1-tagline">Your support saves lives.</div>
+        <div className="s1-sub">Fast, secure, and 100% for medical operations worldwide.</div>
+      </div>
+
+      <div className="s1-footer">
+        <div className="btn-red">Donate now</div>
+        <div className="tap-hint">Tap to continue</div>
+      </div>
+    </div>
+  );
+}
+
+function Screen2() {
+  const amounts = ['€2', '€3', '€5', '€10', '€20', '€50'];
+  return (
+    <div className="s2">
+      <div className="page-header">
+        <span className="back-btn">‹</span>
+        <LogoMSF height={24} />
+      </div>
+      <div className="page-body">
+        <div className="page-title">Choose an amount</div>
+        <div className="page-sub">Any contribution makes a difference.</div>
+        <div className="amounts">
+          {amounts.map(a => (
+            <div key={a} className={`amt-pill ${a === '€5' ? 'amt-on' : 'amt-off'}`}>{a}</div>
+          ))}
+        </div>
+        <div className="custom-field">
+          <span style={{fontSize:16, color:'#ccc'}}>€</span>
+          <span style={{fontSize:15, color:'#bbb'}}>Other amount</span>
+        </div>
+      </div>
+      <div className="page-footer">
+        <div className="btn-red">Continue with €5</div>
+        <div className="tap-hint">Tap to continue</div>
+      </div>
+    </div>
+  );
+}
+
+function Screen3() {
+  const methods = [
+    {
+      id: 'card',
+      name: 'Credit card',
+      desc: 'Visa · Mastercard · Amex',
+      logo: (
+        <div className="pay-logo-box" style={{background:'#f7f7f7', gap: 4, display:'flex', alignItems:'center', justifyContent:'center'}}>
+          <IconCard />
+        </div>
+      ),
+    },
+    {
+      id: 'paypal',
+      name: 'PayPal',
+      desc: 'Pay with your balance',
+      logo: (
+        <div className="pay-logo-box" style={{background:'#f7f7f7'}}>
+          <LogoPayPal height={18} />
+        </div>
+      ),
+    },
+    {
+      id: 'bizum',
+      name: 'Bizum',
+      desc: 'Instant · via your bank',
+      logo: (
+        <div className="pay-logo-box" style={{background:'#edf0f8'}}>
+          <LogoBizum height={18} />
+        </div>
+      ),
+    },
+  ];
+
+  return (
+    <div className="s3">
+      <div className="page-header">
+        <span className="back-btn">‹</span>
+        <LogoMSF height={24} />
+      </div>
+      <div className="page-body">
+        <div className="page-title">How would you like to pay?</div>
+        <div className="page-sub" style={{marginBottom: 20}}>Secure payment · SSL encrypted</div>
+      </div>
+
+      {methods.map(m => (
+        <div key={m.id} className={`pay-card${m.id === 'bizum' ? ' pay-card-sel' : ''}`}>
+          {m.logo}
+          <div>
+            <div className="pay-name">{m.name}</div>
+            <div className="pay-desc">{m.desc}</div>
+          </div>
+          <div className={`radio-dot${m.id === 'bizum' ? ' radio-dot-sel' : ''}`}>
+            {m.id === 'bizum' && (
+              <svg width="10" height="10" viewBox="0 0 10 10">
+                <path d="M2 5.5L4 7.5L8 3" stroke="white" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/>
+              </svg>
+            )}
+          </div>
+        </div>
+      ))}
+
+      <div className="page-footer" style={{marginTop: 'auto'}}>
+        <div className="btn-red">Pay with Bizum</div>
+        <div className="tap-hint">Tap to continue</div>
+      </div>
+    </div>
+  );
+}
+
+function Screen4() {
+  return (
+    <div className="s4">
+      <div className="biz-topbar">
+        <LogoBizum height={24} />
+        <span className="biz-cancel">Cancel</span>
+      </div>
+
+      <div className="biz-body">
+        <div className="biz-intro">Payment confirmation</div>
+        <div className="biz-title">Review and confirm</div>
+
+        <div className="biz-card">
+          <div className="biz-row">
+            <div className="biz-label">Recipient</div>
+            <div className="biz-value">MSF España</div>
+          </div>
+
+          <div className="biz-row">
+            <div className="biz-label">ONG code</div>
+            <div className="biz-value">02707</div>
+          </div>
+
+          <div className="biz-divider" />
+
+          <div className="biz-row">
+            <div className="biz-label">Amount</div>
+            <div className="biz-amount-val">5,00 €</div>
+          </div>
+
+          <div className="biz-divider" />
+
+          <div className="biz-security">
+            <IconShield />
+            <span>Verified by your bank · End-to-end encrypted</span>
+          </div>
+        </div>
+      </div>
+
+      <div className="biz-footer">
+        <div className="btn-green">Confirm payment</div>
+        <div className="tap-hint">Tap to continue</div>
+      </div>
+    </div>
+  );
+}
+
+function Screen5({ onReplay }) {
+  return (
+    <div className="s5">
+      <div className="check-wrap">
+        <div className="check-circle">
+          <IconCheck />
+        </div>
+      </div>
+
+      <div className="ty-amount-badge">€5 donation confirmed</div>
+
+      <div className="ty-title">Thank you for your support.</div>
+      <div className="ty-sub">
+        Your donation helps provide emergency medical care where it's needed most.
+      </div>
+
+      <div className="s5-msf">
+        <LogoMSF height={34} />
+      </div>
+      <div className="s5-footer">Médecins Sans Frontières España · msf.es</div>
+
+      <button className="replay-btn" onClick={e => { e.stopPropagation(); onReplay(); }}>
+        ↺ Replay
+      </button>
+    </div>
+  );
+}
+
+/* ── App ── */
+function App() {
+  const [screen, setScreen] = React.useState(1);
+  const [opacity, setOpacity] = React.useState(1);
+  const busy = React.useRef(false);
+
+  const goTo = React.useCallback((n) => {
+    if (busy.current) return;
+    busy.current = true;
+    setOpacity(0);
+    setTimeout(() => {
+      setScreen(n);
+      setOpacity(1);
+      setTimeout(() => { busy.current = false; }, 60);
+    }, 220);
+  }, []);
+
+  const handleTap = () => { if (screen < 5) goTo(screen + 1); };
+
+  return (
+    <div className="app" onClick={handleTap} style={{cursor: screen < 5 ? 'pointer' : 'default'}}>
+      <div className="screen" style={{opacity}}>
+        {screen === 1 && <Screen1 />}
+        {screen === 2 && <Screen2 />}
+        {screen === 3 && <Screen3 />}
+        {screen === 4 && <Screen4 />}
+        {screen === 5 && <Screen5 onReplay={() => goTo(1)} />}
+      </div>
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+</script>
+</body>
+</html>
